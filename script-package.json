@@ -1,0 +1,9 @@
+{
+  "name": "admin-script",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "dependencies": {
+    "pg": "^8.11.3",
+    "bcrypt": "^5.1.1"
+  }
+}

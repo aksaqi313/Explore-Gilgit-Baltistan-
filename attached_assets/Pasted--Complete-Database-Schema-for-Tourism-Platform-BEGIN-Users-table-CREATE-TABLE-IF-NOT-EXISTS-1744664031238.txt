@@ -1,0 +1,306 @@
+
+-- Complete Database Schema for Tourism Platform
+
+BEGIN;
+
+-- Users table
+CREATE TABLE IF NOT EXISTS public.users (
+    id serial NOT NULL,
+    username text NOT NULL,
+    password text NOT NULL,
+    email text NOT NULL,
+    name text NOT NULL,
+    user_type text NOT NULL DEFAULT 'vendor',
+    phone text,
+    address text,
+    bio text,
+    company_name text,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    is_approved boolean DEFAULT true,
+    is_active boolean DEFAULT true,
+    city text,
+    country text,
+    status text DEFAULT 'offline',
+    last_login timestamp with time zone,
+    last_seen timestamp with time zone,
+    login_count integer DEFAULT 0,
+    avatar_url text,
+    CONSTRAINT users_pkey PRIMARY KEY (id),
+    CONSTRAINT users_email_key UNIQUE (email),
+    CONSTRAINT users_username_key UNIQUE (username)
+);
+
+-- Blog posts table
+CREATE TABLE IF NOT EXISTS public.blog_posts (
+    id serial NOT NULL,
+    title text NOT NULL,
+    content text NOT NULL,
+    image_url text,
+    author_id integer NOT NULL,
+    category text,
+    tags jsonb,
+    is_published boolean DEFAULT true,
+    view_count integer DEFAULT 0,
+    slug text,
+    excerpt text,
+    created_at timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp without time zone,
+    CONSTRAINT blog_posts_pkey PRIMARY KEY (id),
+    CONSTRAINT blog_posts_author_id_fkey FOREIGN KEY (author_id)
+        REFERENCES public.users (id) ON DELETE CASCADE
+);
+
+-- Bookings table
+CREATE TABLE IF NOT EXISTS public.bookings (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    service_type text NOT NULL,
+    service_id integer NOT NULL,
+    vendor_id integer NOT NULL,
+    start_date timestamp with time zone NOT NULL,
+    end_date timestamp with time zone NOT NULL,
+    amount real NOT NULL,
+    customer_name text,
+    status text NOT NULL DEFAULT 'pending',
+    guest_count integer,
+    special_requests text,
+    has_review boolean DEFAULT false,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    updated_at timestamp with time zone,
+    event_id integer,
+    payment_status text DEFAULT 'unpaid',
+    CONSTRAINT bookings_pkey PRIMARY KEY (id)
+);
+
+-- Cars table
+CREATE TABLE IF NOT EXISTS public.cars (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    make text NOT NULL,
+    model text NOT NULL,
+    year integer NOT NULL,
+    description text NOT NULL,
+    price_per_day integer NOT NULL,
+    features jsonb,
+    images jsonb,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    availability jsonb,
+    contact_phone text,
+    contact_email text,
+    reviews jsonb,
+    average_rating numeric,
+    review_count integer,
+    is_approved boolean DEFAULT false,
+    approved_by integer,
+    approved_at timestamp with time zone,
+    transmission text DEFAULT 'Automatic',
+    fuel_type text DEFAULT 'Gasoline',
+    seats integer DEFAULT 5,
+    city text DEFAULT '',
+    country text DEFAULT '',
+    location text DEFAULT '',
+    is_available boolean DEFAULT true,
+    CONSTRAINT cars_pkey PRIMARY KEY (id)
+);
+
+-- Events table
+CREATE TABLE IF NOT EXISTS public.events (
+    id serial NOT NULL,
+    title text NOT NULL,
+    description text NOT NULL,
+    location text NOT NULL,
+    type text NOT NULL,
+    start_date timestamp with time zone NOT NULL,
+    end_date timestamp with time zone NOT NULL,
+    images jsonb,
+    contact_phone text,
+    contact_email text,
+    price numeric,
+    is_published boolean DEFAULT false,
+    created_by integer NOT NULL,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT events_pkey PRIMARY KEY (id)
+);
+
+-- Guides table
+CREATE TABLE IF NOT EXISTS public.guides (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    name text NOT NULL,
+    bio text DEFAULT '',
+    languages jsonb,
+    expertise jsonb,
+    price_per_day integer NOT NULL,
+    images jsonb,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    availability jsonb,
+    contact_phone text,
+    contact_email text,
+    reviews jsonb,
+    average_rating numeric,
+    review_count integer,
+    is_approved boolean DEFAULT false,
+    approved_by integer,
+    approved_at timestamp with time zone,
+    description text NOT NULL DEFAULT '',
+    specialties jsonb,
+    experience integer NOT NULL DEFAULT 1,
+    city text NOT NULL DEFAULT '',
+    country text NOT NULL DEFAULT '',
+    is_available boolean NOT NULL DEFAULT true,
+    CONSTRAINT guides_pkey PRIMARY KEY (id)
+);
+
+-- Hotels table
+CREATE TABLE IF NOT EXISTS public.hotels (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    name text NOT NULL,
+    description text NOT NULL,
+    address text NOT NULL,
+    city text NOT NULL,
+    country text NOT NULL,
+    amenities jsonb,
+    images jsonb,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    contact_phone text,
+    contact_email text,
+    rooms jsonb,
+    reviews jsonb,
+    average_rating numeric,
+    review_count integer,
+    price_per_night integer NOT NULL DEFAULT 0,
+    is_approved boolean DEFAULT false,
+    approved_by integer,
+    approved_at timestamp with time zone,
+    CONSTRAINT hotels_pkey PRIMARY KEY (id)
+);
+
+-- Notifications table
+CREATE TABLE IF NOT EXISTS public.notifications (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    title text NOT NULL,
+    message text NOT NULL,
+    type text NOT NULL,
+    related_id integer,
+    is_read boolean DEFAULT false,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT notifications_pkey PRIMARY KEY (id),
+    CONSTRAINT notifications_user_id_fkey FOREIGN KEY (user_id)
+        REFERENCES public.users (id) ON DELETE CASCADE
+);
+
+-- Restaurants table
+CREATE TABLE IF NOT EXISTS public.restaurants (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    name text NOT NULL,
+    description text NOT NULL,
+    address text NOT NULL,
+    city text NOT NULL,
+    country text NOT NULL,
+    cuisine_type text NOT NULL,
+    price_range text NOT NULL,
+    images jsonb,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    opening_hours jsonb,
+    contact_phone text,
+    contact_email text,
+    menu_items jsonb,
+    reviews jsonb,
+    average_rating numeric,
+    review_count integer,
+    is_approved boolean DEFAULT false,
+    approved_by integer,
+    approved_at timestamp with time zone,
+    CONSTRAINT restaurants_pkey PRIMARY KEY (id)
+);
+
+-- Reviews table
+CREATE TABLE IF NOT EXISTS public.reviews (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    service_type text NOT NULL,
+    service_id integer NOT NULL,
+    rating integer NOT NULL,
+    comment text,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT reviews_pkey PRIMARY KEY (id),
+    CONSTRAINT reviews_user_id_fkey FOREIGN KEY (user_id)
+        REFERENCES public.users (id) ON DELETE CASCADE
+);
+
+-- Session table
+CREATE TABLE IF NOT EXISTS public.session (
+    sid character varying NOT NULL,
+    sess json NOT NULL,
+    expire timestamp(6) without time zone NOT NULL,
+    CONSTRAINT session_pkey PRIMARY KEY (sid)
+);
+
+-- Travel packages table
+CREATE TABLE IF NOT EXISTS public.travel_packages (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    name text NOT NULL,
+    description text NOT NULL,
+    location text NOT NULL,
+    city text NOT NULL,
+    country text NOT NULL,
+    price_per_person integer NOT NULL,
+    duration integer NOT NULL,
+    max_group_size integer NOT NULL DEFAULT 10,
+    included jsonb,
+    excluded jsonb,
+    itinerary jsonb,
+    images jsonb,
+    start_dates jsonb,
+    is_available boolean DEFAULT true,
+    difficulty text DEFAULT 'medium',
+    special_offers jsonb,
+    contact_phone text,
+    contact_email text,
+    average_rating numeric DEFAULT 0,
+    review_count integer DEFAULT 0,
+    is_approved boolean DEFAULT false,
+    approved_by integer,
+    approved_at timestamp with time zone,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT travel_packages_pkey PRIMARY KEY (id),
+    CONSTRAINT travel_packages_user_id_fkey FOREIGN KEY (user_id)
+        REFERENCES public.users (id) ON DELETE CASCADE
+);
+
+-- User activity logs table
+CREATE TABLE IF NOT EXISTS public.user_activity_logs (
+    id serial NOT NULL,
+    user_id integer NOT NULL,
+    activity_type text NOT NULL,
+    ip_address text,
+    user_agent text,
+    device_type text,
+    browser_info text,
+    session_id text,
+    login_status text,
+    location_info text,
+    details jsonb,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT user_activity_logs_pkey PRIMARY KEY (id)
+);
+
+-- Updates table
+CREATE TABLE IF NOT EXISTS public.updates (
+    id serial NOT NULL,
+    title text NOT NULL,
+    content text NOT NULL,
+    type text NOT NULL,
+    importance text NOT NULL,
+    is_published boolean DEFAULT false,
+    published_at timestamp with time zone,
+    created_by integer NOT NULL,
+    created_at timestamp with time zone NOT NULL DEFAULT now(),
+    CONSTRAINT updates_pkey PRIMARY KEY (id)
+);
+
+COMMIT;
